@@ -25,8 +25,10 @@ question ─► retrieve top runbook sections ─► good enough match? ── n
 
 ## Run it locally
 
+These commands are for Git Bash on Windows. The virtual environment is created under `Scripts`, not `bin`.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/Scripts/activate
 pip install -r requirements-dev.txt
 
 python -m opspilot "how do I roll back a load balancer certificate change?"   # offline mode, no keys needed
