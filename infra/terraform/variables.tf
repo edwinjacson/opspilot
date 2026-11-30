@@ -10,9 +10,9 @@ variable "image_tag" {
 }
 
 variable "bedrock_model_id" {
-  description = "Bedrock chat model. Enable access to it in the Bedrock console first."
+  description = "Bedrock chat model (EU inference profile). Complete Anthropic first-time use in the console first."
   type        = string
-  default     = "anthropic.claude-3-5-haiku-20241022-v1:0"
+  default     = "eu.anthropic.claude-sonnet-4-5-20250929-v1:0"
 }
 
 variable "bedrock_embed_model_id" {

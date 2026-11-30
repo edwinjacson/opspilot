@@ -60,7 +60,7 @@ The evaluation caught a real problem during development. With a low threshold, "
 `azure-pipelines.yml` runs: lint → unit tests → evaluation gate → build and push the image → `terraform plan` → approval → `terraform apply` → health check.
 
 Before the first deploy:
-1. Enable access to the Claude and Titan embedding models in the Bedrock console for your region.
+1. In the Bedrock console (eu-west-2), complete Anthropic first-time use for Claude Sonnet 4.5 and confirm Titan Embeddings v2 is usable.
 2. Create the `aws-opspilot` service connection (AWS Toolkit for Azure DevOps) and the `opspilot-prod` environment with an approval check.
 3. Add an S3 backend to `main.tf` and run `terraform validate`.
 

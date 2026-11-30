@@ -24,12 +24,13 @@ class Settings:
 
     aws_region: str = field(default_factory=lambda: _env("AWS_REGION", "eu-west-2"))
     bedrock_model_id: str = field(
-        default_factory=lambda: _env("OPSPILOT_BEDROCK_MODEL", "anthropic.claude-3-5-haiku-20241022-v1:0")
+        # EU geo inference profile — Sonnet 4.5 has no on-demand ID in eu-west-2.
+        default_factory=lambda: _env("OPSPILOT_BEDROCK_MODEL", "eu.anthropic.claude-sonnet-4-5-20250929-v1:0")
     )
     bedrock_embed_model_id: str = field(
         default_factory=lambda: _env("OPSPILOT_BEDROCK_EMBED_MODEL", "amazon.titan-embed-text-v2:0")
     )
-    anthropic_model: str = field(default_factory=lambda: _env("OPSPILOT_ANTHROPIC_MODEL", "claude-haiku-4-5"))
+    anthropic_model: str = field(default_factory=lambda: _env("OPSPILOT_ANTHROPIC_MODEL", "claude-sonnet-4-5"))
 
     top_k: int = field(default_factory=lambda: int(_env("OPSPILOT_TOP_K", "4")))
     # Below this retrieval score the assistant says the runbooks don't cover the question,

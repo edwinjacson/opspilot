@@ -89,7 +89,9 @@ resource "aws_iam_role_policy" "bedrock_invoke" {
       Effect = "Allow"
       Action = ["bedrock:InvokeModel"]
       Resource = [
-        "arn:aws:bedrock:${var.region}::foundation-model/${var.bedrock_model_id}",
+        # Sonnet 4.5 is invoked via a geo inference profile; the underlying FM must also be allowed.
+        "arn:aws:bedrock:${var.region}:*:inference-profile/${var.bedrock_model_id}",
+        "arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0",
         "arn:aws:bedrock:${var.region}::foundation-model/${var.bedrock_embed_model_id}",
       ]
     }]
