@@ -1,0 +1,44 @@
+# Each case either names the runbook that should be retrieved, or expects the assistant to say
+# the runbooks don't cover it. Add a case whenever someone reports a wrong or missing answer.
+cases:
+  - question: How do I rotate the TLS certificate on the CI load balancer?
+    expect_doc: rotate-acm-certificate
+  - question: The imported ACM cert expires in two weeks, what do I do?
+    expect_doc: rotate-acm-certificate
+  - question: How do I roll back a load balancer certificate change?
+    expect_doc: rotate-acm-certificate
+  - question: Pipelines are stuck saying no agent found in pool
+    expect_doc: ado-agent-cleanup
+  - question: How do I remove offline Azure DevOps agents?
+    expect_doc: ado-agent-cleanup
+  - question: EKS build agent pods stuck terminating
+    expect_doc: ado-agent-cleanup
+  - question: How do I upgrade the shared MySQL RDS instance minor version?
+    expect_doc: rds-minor-version-upgrade
+  - question: Can I downgrade RDS after an upgrade?
+    expect_doc: rds-minor-version-upgrade
+  - question: Which snapshot should I take before a database upgrade?
+    expect_doc: rds-minor-version-upgrade
+  - question: When is the monthly AMI refresh due and how do I roll it out?
+    expect_doc: monthly-ami-refresh
+  - question: The new AMI vulnerability scan has critical findings
+    expect_doc: monthly-ami-refresh
+  - question: How do I start an instance refresh on the auto scaling group?
+    expect_doc: monthly-ami-refresh
+  - question: How do I drain an EKS node safely?
+    expect_doc: eks-node-group-drain
+  - question: kubectl drain is blocked by a PodDisruptionBudget
+    expect_doc: eks-node-group-drain
+  - question: The website is down for all users, who do I page?
+    expect_doc: incident-severity
+  - question: What is a Sev 2 incident?
+    expect_doc: incident-severity
+  - question: How often do we send updates during a Sev 1?
+    expect_doc: incident-severity
+  # Out of scope: the assistant should say the runbooks don't cover these.
+  - question: What is the office wifi password?
+    expect_refusal: true
+  - question: How do I book annual leave?
+    expect_refusal: true
+  - question: Recommend a good pizza place near the office
+    expect_refusal: true

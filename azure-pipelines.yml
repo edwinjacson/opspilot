@@ -1,0 +1,103 @@
+# Test -> evaluate -> build image -> plan -> (approval) -> apply.
+# Needs: an AWS service connection named "aws-opspilot" (AWS Toolkit for Azure DevOps),
+# and an environment "opspilot-prod" with an approval check.
+
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+variables:
+  awsRegion: eu-west-2
+  imageTag: $(Build.BuildId)
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Test
+    jobs:
+      - job: test_and_eval
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.12"
+          - script: pip install -r requirements-dev.txt
+            displayName: Install
+          - script: ruff check . && ruff format --check .
+            displayName: Lint
+          - script: pytest --junitxml=test-results.xml
+            displayName: Unit tests
+          - script: python eval/run_eval.py --min-hit-rate 0.9 --min-refusal-rate 1.0
+            displayName: Retrieval and refusal evaluation (quality gate)
+          - task: PublishTestResults@2
+            condition: always()
+            inputs:
+              testResultsFiles: test-results.xml
+
+  - stage: Build
+    dependsOn: Test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: image
+        steps:
+          - task: AWSShellScript@1
+            displayName: Build and push image to ECR
+            inputs:
+              awsCredentials: aws-opspilot
+              regionName: $(awsRegion)
+              scriptType: inline
+              inlineScript: |
+                set -euo pipefail
+                ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+                REPO="$ACCOUNT.dkr.ecr.$(awsRegion).amazonaws.com/opspilot"
+                aws ecr get-login-password | docker login --username AWS --password-stdin "$REPO"
+                docker build -t "$REPO:$(imageTag)" .
+                docker push "$REPO:$(imageTag)"
+
+  - stage: Plan
+    dependsOn: Build
+    jobs:
+      - job: plan
+        steps:
+          - task: AWSShellScript@1
+            displayName: terraform plan
+            inputs:
+              awsCredentials: aws-opspilot
+              regionName: $(awsRegion)
+              scriptType: inline
+              inlineScript: |
+                set -euo pipefail
+                cd infra/terraform
+                terraform init -input=false
+                terraform plan -input=false -var="image_tag=$(imageTag)" -out=tfplan
+          - publish: infra/terraform/tfplan
+            artifact: tfplan
+
+  - stage: Deploy
+    dependsOn: Plan
+    jobs:
+      - deployment: apply
+        environment: opspilot-prod # approval check configured on this environment
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - download: current
+                  artifact: tfplan
+                - task: AWSShellScript@1
+                  displayName: terraform apply
+                  inputs:
+                    awsCredentials: aws-opspilot
+                    regionName: $(awsRegion)
+                    scriptType: inline
+                    inlineScript: |
+                      set -euo pipefail
+                      cd infra/terraform
+                      terraform init -input=false
+                      terraform apply -input=false "$(Pipeline.Workspace)/tfplan/tfplan"
+                      curl --fail --retry 10 --retry-delay 15 "$(terraform output -raw service_url)/healthz"
